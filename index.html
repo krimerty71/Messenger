@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мультиплеер Арена</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        #gameContainer {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+            border: 2px solid #00ffff;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 0 20px #00ffff;
+        }
+
+        .connection-panel {
+            background: #16213e;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #00ffff;
+        }
+
+        .room-info {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .room-id-box {
+            background: #0f0f1f;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px dashed #00ffff;
+            margin: 15px 0;
+            word-break: break-all;
+            color: #00ffff;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px;
+            background: #0f0f1f;
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #ff00ff;
+        }
+
+        .button {
+            padding: 15px 30px;
+            background: #00ffff;
+            color: #0f0f1f;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid #00ffff;
+        }
+
+        .button:hover {
+            background: transparent;
+            color: #00ffff;
+            transform: scale(1.05);
+        }
+
+        .button.danger {
+            background: #ff0055;
+            border-color: #ff0055;
+        }
+
+        .button.danger:hover {
+            background: transparent;
+            color: #ff0055;
+        }
+
+        .game-area {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-area {
+            flex: 2;
+            min-width: 400px;
+        }
+
+        canvas {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #0f0f1f;
+            border-radius: 15px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .players-list {
+            flex: 1;
+            min-width: 250px;
+            background: #16213e;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #00ffff;
+        }
+
+        .players-title {
+            color: #00ffff;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #0f0f1f;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .player-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        .player-name {
+            flex: 1;
+        }
+
+        .player-host {
+            color: #ffaa00;
+            font-size: 0.8rem;
+        }
+
+        .chat-box {
+            margin-top: 30px;
+            background: #16213e;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #00ffff;
+        }
+
+        .chat-messages {
+            height: 150px;
+            overflow-y: auto;
+            background: #0f0f1f;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .chat-message {
+            padding: 8px;
+            margin-bottom: 5px;
+            background: #1a1a2e;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .chat-message .name {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            background: #0f0f1f;
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            color: white;
+            outline: none;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: #00ffff;
+            border: none;
+            border-radius: 10px;
+            color: #0f0f1f;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .status {
+            color: #ffaa00;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>МУЛЬТИПЛЕЕР АРЕНА</h1>
+        
+        <div class="connection-panel">
+            <div class="room-info">
+                <div>ТВОЙ ID:</div>
+                <div class="room-id-box" id="myId">Подключение...</div>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="friendId" placeholder="Введи ID друга">
+                <button class="button" id="connectBtn">ПОДКЛЮЧИТЬСЯ</button>
+            </div>
+            
+            <button class="button danger" id="disconnectBtn">ОТКЛЮЧИТЬСЯ</button>
+            <div class="status" id="connectionStatus">Ожидание подключения...</div>
+        </div>
+
+        <div class="game-area">
+            <div class="canvas-area">
+                <canvas id="gameCanvas" width="600" height="600"></canvas>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="button" id="upBtn">ВВЕРХ</button>
+                    <button class="button" id="leftBtn">ВЛЕВО</button>
+                    <button class="button" id="rightBtn">ВПРАВО</button>
+                    <button class="button" id="downBtn">ВНИЗ</button>
+                </div>
+            </div>
+            
+            <div class="players-list">
+                <div class="players-title">ИГРОКИ В КОМНАТЕ</div>
+                <div id="playersContainer"></div>
+                
+                <div class="chat-box">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Сообщение...">
+                        <button id="sendChatBtn">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script>
+        const peer = new Peer();
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let connections = [];
+        let players = {};
+        let myId = '';
+        let myColor = '#' + Math.floor(Math.random()*16777215).toString(16);
+        let myPosition = { x: 300, y: 300 };
+        let isHost = false;
+        
+        peer.on('open', (id) => {
+            myId = id;
+            document.getElementById('myId').textContent = id;
+            players[id] = { id: id, name: 'Ты', color: myColor, x: 300, y: 300 };
+            updatePlayersList();
+            document.getElementById('connectionStatus').textContent = 'Ожидание подключения...';
+        });
+        
+        peer.on('connection', (conn) => {
+            setupConnection(conn);
+            if (Object.keys(players).length === 1) {
+                isHost = true;
+            }
+        });
+        
+        function setupConnection(conn) {
+            connections.push(conn);
+            document.getElementById('connectionStatus').textContent = 'Подключено! Игроков: ' + (connections.length + 1);
+            
+            conn.on('data', (data) => {
+                if (data.type === 'position') {
+                    players[conn.peer] = players[conn.peer] || {};
+                    players[conn.peer].x = data.x;
+                    players[conn.peer].y = data.y;
+                } else if (data.type === 'chat') {
+                    addChatMessage(data.name, data.text);
+                } else if (data.type === 'playerInfo') {
+                    players[conn.peer] = {
+                        id: conn.peer,
+                        name: data.name,
+                        color: data.color,
+                        x: data.x,
+                        y: data.y
+                    };
+                    updatePlayersList();
+                }
+            });
+            
+            conn.on('close', () => {
+                delete players[conn.peer];
+                connections = connections.filter(c => c !== conn);
+                document.getElementById('connectionStatus').textContent = 'Игроков: ' + connections.length;
+                updatePlayersList();
+            });
+            
+            conn.send({
+                type: 'playerInfo',
+                name: 'Ты',
+                color: myColor,
+                x: myPosition.x,
+                y: myPosition.y
+            });
+        }
+        
+        document.getElementById('connectBtn').onclick = () => {
+            const friendId = document.getElementById('friendId').value;
+            if (friendId) {
+                const conn = peer.connect(friendId);
+                setupConnection(conn);
+            }
+        };
+        
+        document.getElementById('disconnectBtn').onclick = () => {
+            connections.forEach(conn => conn.close());
+            connections = [];
+            players = { [myId]: players[myId] };
+            updatePlayersList();
+            document.getElementById('connectionStatus').textContent = 'Отключено';
+        };
+        
+        function broadcast(data) {
+            connections.forEach(conn => {
+                if (conn.open) {
+                    conn.send(data);
+                }
+            });
+        }
+        
+        function movePlayer(dx, dy) {
+            myPosition.x = Math.max(30, Math.min(570, myPosition.x + dx));
+            myPosition.y = Math.max(30, Math.min(570, myPosition.y + dy));
+            
+            players[myId].x = myPosition.x;
+            players[myId].y = myPosition.y;
+            
+            broadcast({
+                type: 'position',
+                x: myPosition.x,
+                y: myPosition.y
+            });
+        }
+        
+        document.getElementById('upBtn').onclick = () => movePlayer(0, -10);
+        document.getElementById('downBtn').onclick = () => movePlayer(0, 10);
+        document.getElementById('leftBtn').onclick = () => movePlayer(-10, 0);
+        document.getElementById('rightBtn').onclick = () => movePlayer(10, 0);
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') movePlayer(0, -10);
+            if (e.key === 'ArrowDown') movePlayer(0, 10);
+            if (e.key === 'ArrowLeft') movePlayer(-10, 0);
+            if (e.key === 'ArrowRight') movePlayer(10, 0);
+        });
+        
+        function updatePlayersList() {
+            const container = document.getElementById('playersContainer');
+            container.innerHTML = '';
+            
+            Object.values(players).forEach(player => {
+                const div = document.createElement('div');
+                div.className = 'player-item';
+                div.innerHTML = `
+                    <div class="player-color" style="background: ${player.color}"></div>
+                    <div class="player-name">${player.name || 'Игрок'}</div>
+                    ${player.id === myId ? '<div class="player-host">(ты)</div>' : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, 600, 600);
+            
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(0, 0, 600, 600);
+            
+            Object.values(players).forEach(player => {
+                if (!player.x) return;
+                
+                ctx.fillStyle = player.color;
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(player.x - 7, player.y - 7, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(player.x + 7, player.y - 7, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(player.x - 7, player.y - 7, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(player.x + 7, player.y - 7, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (player.id === myId) {
+                    ctx.strokeStyle = '#ffff00';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(player.x, player.y, 25, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+            
+            requestAnimationFrame(draw);
+        }
+        
+        function addChatMessage(name, text) {
+            const chatDiv = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message';
+            msgDiv.innerHTML = `<span class="name">${name}:</span> ${text}`;
+            chatDiv.appendChild(msgDiv);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+        
+        document.getElementById('sendChatBtn').onclick = () => {
+            const input = document.getElementById('chatInput');
+            if (input.value) {
+                addChatMessage('Ты', input.value);
+                broadcast({
+                    type: 'chat',
+                    name: 'Друг',
+                    text: input.value
+                });
+                input.value = '';
+            }
+        };
+        
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('sendChatBtn').click();
+            }
+        });
+        
+        draw();
+    </script>
+</body>
+</html>
